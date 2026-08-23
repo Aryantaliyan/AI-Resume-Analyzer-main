@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="hero">
+
+      <div class="hero-badge">
+        Powered by NLP &amp; AI
+      </div>
+
+      <h1>
+        AI Resume<br>
+        <span class="gradient-text">Analyzer</span>
+      </h1>
+
+      <p>
+        Upload your resume and get instant ATS scoring, AI review,
+        skill analysis, job matching, and a downloadable PDF report.
+      </p>
+
+    </div>
+
+    <form action="/analyze" method="POST" enctype="multipart/form-data" class="upload-form">
+
+      <div class="form-group">
+        <label class="form-label">Resume File</label>
+        <div class="file-upload" id="dropZone">
+          <input type="file" name="resume" accept=".pdf" required id="fileInput">
+          <div class="file-upload-icon">📄</div>
+          <div class="file-upload-text">
+            <strong>Click to upload</strong> or drag and drop
+          </div>
+          <div class="file-upload-hint">PDF files only</div>
+          <div class="file-name" id="fileName"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="job_description">Job Description (Optional)</label>
+        <textarea
+          class="job-textarea"
+          id="job_description"
+          name="job_description"
+          rows="8"
+          placeholder="Paste the job description here to get a match score and skill gap analysis..."
+        ></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn">
+        <span>Analyze Resume</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+
+    </form>
+
+    <footer class="footer">
+      <p class="footer-brand">AI Resume Analyzer</p>
+      <p class="footer-tech">Python &middot; Flask &middot; NLP &middot; Machine Learning</p>
+    </footer>
+
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileName = document.getElementById('fileName');
+
+    fileInput.addEventListener('change', function() {
+      if (this.files.length > 0) {
+        fileName.textContent = this.files[0].name;
+        fileName.classList.add('show');
+      }
+    });
+
+    dropZone.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      this.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', function() {
+      this.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      this.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) {
+        fileInput.files = e.dataTransfer.files;
+        fileName.textContent = e.dataTransfer.files[0].name;
+        fileName.classList.add('show');
+      }
+    });
+  </script>
+
+</body>
+
+</html>

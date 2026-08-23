@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Analysis Result</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- ========== HEADER ========== -->
+
+    <header class="page-header">
+      <h1>Resume Analysis</h1>
+      <p class="subtitle">AI-powered analysis and job matching dashboard</p>
+      <p class="analysis-time">{{ analysis_date }}</p>
+    </header>
+
+
+    <!-- ========== TOP CARDS ========== -->
+
+    <div class="dashboard">
+
+      <div class="card animate-in">
+        <div class="card-icon purple">📄</div>
+        <h3>Resume File</h3>
+        <div class="score purple" style="font-size:1.4rem; word-break:break-all;">{{ filename }}</div>
+      </div>
+
+      <div class="card animate-in">
+        <div class="card-icon green">⭐</div>
+        <h3>ATS Resume Score</h3>
+        <div class="score green">{{ score }}/100</div>
+        <div class="progress"><div class="progress-fill" style="width:{{ score }}%"></div></div>
+      </div>
+
+      <div class="card animate-in">
+        <div class="card-icon yellow">🏆</div>
+        <h3>Resume Rating</h3>
+        <div class="score" style="color:{{ quality_color }}; font-size:1.6rem;">{{ quality }}</div>
+        <div class="score-label">Overall performance</div>
+      </div>
+
+      <div class="card animate-in">
+        <div class="card-icon purple">🎯</div>
+        <h3>AI Job Match</h3>
+        <div class="score purple">{{ match_score }}%</div>
+        <div class="progress"><div class="progress-fill" style="width:{{ match_score }}%"></div></div>
+        <span class="match-level {{ 'excellent' if hybrid_score >= 80 else ('strong' if hybrid_score >= 65 else ('moderate' if hybrid_score >= 50 else 'low')) }}">{{ hybrid_match_level }}</span>
+      </div>
+
+    </div>
+
+
+    <!-- ========== RESUME DASHBOARD TABLE ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">📊</div>
+        <h2>Resume Summary</h2>
+      </div>
+
+      <table class="data-table">
+        <tr>
+          <th>Field</th>
+          <th>Result</th>
+        </tr>
+        <tr>
+          <td>ATS Score</td>
+          <td>{{ score }}/100</td>
+        </tr>
+        <tr>
+          <td>Resume Rating</td>
+          <td style="color:{{ quality_color }}; font-weight:600;">{{ quality }}</td>
+        </tr>
+        <tr>
+          <td>AI Job Match</td>
+          <td><strong>{{ match_score }}%</strong> &mdash; {{ hybrid_match_level }}</td>
+        </tr>
+        <tr>
+          <td>Skills Found</td>
+          <td>{{ skills|length }}</td>
+        </tr>
+        <tr>
+          <td>Education Entries</td>
+          <td>{{ education|length }}</td>
+        </tr>
+        <tr>
+          <td>Experience</td>
+          <td>{{ experience }}</td>
+        </tr>
+      </table>
+    </section>
+
+
+    <!-- ========== AI JOB MATCHING BREAKDOWN ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">🧠</div>
+        <h2>AI Job Matching Breakdown</h2>
+      </div>
+      <p class="section-desc">The system compares the resume with the job description using NLP-based similarity and AI semantic analysis.</p>
+
+      <div class="dashboard">
+
+        <div class="card animate-in">
+          <div class="card-icon purple">🔤</div>
+          <h3>TF-IDF Similarity</h3>
+          <div class="score purple">{{ tfidf_score }}%</div>
+          <div class="score-label">Keyword &amp; text similarity</div>
+          <div class="progress"><div class="progress-fill" style="width:{{ tfidf_score }}%"></div></div>
+        </div>
+
+        <div class="card animate-in">
+          <div class="card-icon green">🧠</div>
+          <h3>Semantic AI</h3>
+          <div class="score green">{{ semantic_score }}%</div>
+          <div class="score-label">Meaning-based similarity</div>
+          <div class="progress"><div class="progress-fill" style="width:{{ semantic_score }}%"></div></div>
+        </div>
+
+        <div class="card animate-in">
+          <div class="card-icon yellow">🚀</div>
+          <h3>Hybrid AI Score</h3>
+          <div class="score yellow">{{ hybrid_score }}%</div>
+          <span class="match-level {{ 'excellent' if hybrid_score >= 80 else ('strong' if hybrid_score >= 65 else ('moderate' if hybrid_score >= 50 else 'low')) }}">{{ hybrid_match_level }}</span>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ========== SKILLS ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">💡</div>
+        <h2>Skills Detected</h2>
+      </div>
+
+      <div class="info-box">
+        <h4>Skills Found in Resume</h4>
+        <div class="tag-list">
+          {% if skills %}
+            {% for skill in skills %}
+              <span class="tag purple">{{ skill }}</span>
+            {% endfor %}
+          {% else %}
+            <span class="empty-state">No skills detected</span>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ========== EDUCATION ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">🎓</div>
+        <h2>Education</h2>
+      </div>
+
+      <div class="info-box">
+        <h4>Education Details</h4>
+        <div class="tag-list">
+          {% if education %}
+            {% for edu in education %}
+              <span class="tag green">{{ edu }}</span>
+            {% endfor %}
+          {% else %}
+            <span class="empty-state">No education found</span>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ========== EXPERIENCE ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">💼</div>
+        <h2>Experience</h2>
+      </div>
+
+      <div class="info-box">
+        <h4>Work Experience</h4>
+        <div style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.8;">
+          {% if experience %}
+            {{ experience }}
+          {% else %}
+            <span class="empty-state">No experience found</span>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ========== SKILL GAP ANALYSIS ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">🎯</div>
+        <h2>Skill Gap Analysis</h2>
+      </div>
+
+      <div class="skill-gap-grid">
+
+        <div class="info-box">
+          <h4 style="color: var(--green);">✅ Your Skills</h4>
+          <div class="tag-list">
+            {% if resume_skills %}
+              {% for s in resume_skills %}
+                <span class="tag green">{{ s }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="empty-state">Not found</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4 style="color: var(--accent-light);">📋 Required Skills</h4>
+          <div class="tag-list">
+            {% if required_skills %}
+              {% for s in required_skills %}
+                <span class="tag purple">{{ s }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="empty-state">Not available</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4 style="color: var(--red);">❌ Missing Skills</h4>
+          <div class="tag-list">
+            {% if missing_skills %}
+              {% for s in missing_skills %}
+                <span class="tag red">{{ s }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="tag green">No missing skills</span>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ========== MATCHED KEYWORDS ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon" style="background: var(--green-glow);">✅</div>
+        <h2>Matched Keywords</h2>
+      </div>
+
+      {% if matched_keywords %}
+        <div class="keyword-grid">
+          {% for kw in matched_keywords %}
+            <div class="keyword-item matched">✓ {{ kw }}</div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">No matching keywords detected</div>
+      {% endif %}
+    </section>
+
+
+    <!-- ========== MISSING KEYWORDS ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon" style="background: var(--red-glow);">⚠️</div>
+        <h2>Missing Keywords</h2>
+      </div>
+
+      {% if missing_keywords %}
+        <div class="keyword-grid">
+          {% for kw in missing_keywords %}
+            <div class="keyword-item missing">✗ {{ kw }}</div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="color: var(--green);">No important missing keywords</div>
+      {% endif %}
+    </section>
+
+
+    <!-- ========== STRENGTHS & IMPROVEMENTS ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">💪</div>
+        <h2>Strengths &amp; Improvements</h2>
+      </div>
+
+      <div class="dual-grid">
+
+        <div class="info-box">
+          <h4 style="color: var(--green);">💪 Resume Strengths</h4>
+          <ul class="rec-list">
+            {% if matched_keywords %}
+              {% for kw in matched_keywords[:10] %}
+                <li>
+                  <span class="rec-icon" style="background: var(--green-glow);">✓</span>
+                  Strong match with <strong>{{ kw }}</strong>
+                </li>
+              {% endfor %}
+            {% else %}
+              <li><span class="empty-state">No specific strengths detected from the job description</span></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <div class="info-box">
+          <h4 style="color: var(--yellow);">⚠️ Areas to Improve</h4>
+          <ul class="rec-list">
+            {% if missing_keywords %}
+              {% for kw in missing_keywords[:10] %}
+                <li>
+                  <span class="rec-icon" style="background: var(--yellow-glow);">!</span>
+                  Consider adding: <strong>{{ kw }}</strong>
+                </li>
+              {% endfor %}
+            {% else %}
+              <li><span class="empty-state" style="color: var(--green);">No major improvement areas</span></li>
+            {% endif %}
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ========== AI RECOMMENDATIONS ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">🤖</div>
+        <h2>AI Recommendations</h2>
+      </div>
+
+      {% if recommendations %}
+        <ul class="rec-list">
+          {% for rec in recommendations %}
+            <li>
+              <span class="rec-icon">💡</span>
+              {{ rec }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">No recommendations available</div>
+      {% endif %}
+    </section>
+
+
+    <!-- ========== AI REVIEW ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">🧠</div>
+        <h2>AI Resume Review</h2>
+      </div>
+
+      <div class="review-box">
+        <pre>{{ review }}</pre>
+      </div>
+    </section>
+
+
+    <!-- ========== RESUME PREVIEW ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">📄</div>
+        <h2>Resume Text Preview</h2>
+      </div>
+
+      <div class="preview-box">
+        <pre>{{ text[:3000] }}</pre>
+      </div>
+    </section>
+
+
+    <!-- ========== CHART ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">📊</div>
+        <h2>Score Comparison</h2>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="scoreChart"></canvas>
+      </div>
+    </section>
+
+
+    <!-- ========== METHODOLOGY ========== -->
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-icon">⚙️</div>
+        <h2>How It Works</h2>
+      </div>
+
+      <div class="method-grid">
+        <div class="method-item"><span class="method-icon">📄</span> PDF text extraction</div>
+        <div class="method-item"><span class="method-icon">🔤</span> NLP text preprocessing</div>
+        <div class="method-item"><span class="method-icon">📊</span> TF-IDF vectorization</div>
+        <div class="method-item"><span class="method-icon">📐</span> Cosine similarity</div>
+        <div class="method-item"><span class="method-icon">🧠</span> Semantic AI embeddings</div>
+        <div class="method-item"><span class="method-icon">🎯</span> Hybrid job matching</div>
+        <div class="method-item"><span class="method-icon">🔎</span> Keyword &amp; skill-gap analysis</div>
+        <div class="method-item"><span class="method-icon">🤖</span> Automated recommendations</div>
+      </div>
+    </section>
+
+
+    <!-- ========== ACTION BUTTONS ========== -->
+
+    <div class="btn-group">
+      <a href="/download" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download PDF Report
+      </a>
+      <a href="/" class="btn btn-outline">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Analyze Another
+      </a>
+    </div>
+
+
+    <!-- ========== FOOTER ========== -->
+
+    <footer class="footer">
+      <p class="footer-brand">AI Resume Analyzer</p>
+      <p class="footer-tech">Python &middot; Flask &middot; NLP &middot; Machine Learning</p>
+    </footer>
+
+  </div>
+
+
+  <!-- ========== CHART.JS ========== -->
+
+  <script>
+    const ctx = document.getElementById("scoreChart");
+    if (ctx) {
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["ATS Score", "Job Match", "TF-IDF", "Semantic AI"],
+          datasets: [{
+            label: "Score (%)",
+            data: [
+              {{ score|default(0) }},
+              {{ match_score|default(0) }},
+              {{ tfidf_score|default(0) }},
+              {{ semantic_score|default(0) }}
+            ],
+            backgroundColor: [
+              "rgba(99, 102, 241, 0.7)",
+              "rgba(139, 92, 246, 0.7)",
+              "rgba(34, 197, 94, 0.7)",
+              "rgba(6, 182, 212, 0.7)"
+            ],
+            borderColor: [
+              "rgba(99, 102, 241, 1)",
+              "rgba(139, 92, 246, 1)",
+              "rgba(34, 197, 94, 1)",
+              "rgba(6, 182, 212, 1)"
+            ],
+            borderWidth: 1,
+            borderRadius: 6,
+            barPercentage: 0.6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: "rgba(255,255,255,0.05)" },
+              ticks: { color: "#94a3b8" }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: "#94a3b8" }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+  </script>
+
+</body>
+
+</html>
