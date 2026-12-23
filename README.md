@@ -14,6 +14,8 @@ On macOS or Linux, install dependencies with `.venv/bin/python -m pip install -r
 
 Open http://127.0.0.1:5000 in a browser. The app creates local `uploads/` and `reports/` directories. The built-in server runs in debug mode and is intended for local development.
 
+AI job matching uses `ai_engine.py`, which imports `scikit-learn` and `sentence-transformers`; these packages are not listed in `requirements.txt`. The app catches errors in this path, so additional setup is needed for the AI matching feature.
+
 ## 🚀 Features
 
 - 📄 Resume PDF Upload
